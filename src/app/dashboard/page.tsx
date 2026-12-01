@@ -2,21 +2,21 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import { AUTH_STATE_CHANGED_EVENT } from '@/components/header';
+import {
+  useMonitoring,
+  type ChildWorkspaceSlot,
+} from '@/components/monitoring-provider';
 import {
   Activity,
   Baby,
-  CalendarDays,
   CheckCircle2,
-  ChevronDown,
-  Grid2x2,
-  LogOut,
-  MoreHorizontal,
-  Receipt,
-  ShieldCheck,
+  MapPin,
+  Shield,
+  Smartphone,
   Tag,
-  Ticket,
-  UserRound,
+  Video,
   Wifi,
   WifiOff,
 } from 'lucide-react';
@@ -103,7 +103,7 @@ export default function DashboardPage() {
   });
   const [data, setData] = useState<DashboardData | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [productsOpen, setProductsOpen] = useState(true);
+  const { childSlots, setSelectedChildId } = useMonitoring();
 
   useEffect(() => {
     if (!account) {
@@ -156,118 +156,30 @@ export default function DashboardPage() {
       });
   }, [account, router]);
 
-  function signOut() {
-    window.localStorage.removeItem('Seftly-account');
-    window.localStorage.removeItem('Seftly-token');
-    window.localStorage.removeItem('Seftly-refresh-token');
-    router.replace('/login');
-  }
-
   if (!account || !data) {
     if (error)
       return (
-        <div className="flex min-h-[70vh] items-center justify-center text-sm text-red-600">
+        <div className="flex min-h-[60vh] items-center justify-center rounded-2xl border border-red-200 bg-white p-8 text-sm text-red-600 shadow-xs">
           {error}
         </div>
       );
-    return <div className="min-h-[70vh] bg-slate-50" />;
+    return (
+      <div className="mx-auto max-w-6xl space-y-6">
+        <div className="h-44 animate-pulse rounded-2xl bg-white p-6 ring-1 ring-slate-200/70" />
+        <div className="grid gap-4 sm:grid-cols-3">
+          <div className="h-24 animate-pulse rounded-2xl bg-white ring-1 ring-slate-200/70" />
+          <div className="h-24 animate-pulse rounded-2xl bg-white ring-1 ring-slate-200/70" />
+          <div className="h-24 animate-pulse rounded-2xl bg-white ring-1 ring-slate-200/70" />
+        </div>
+      </div>
+    );
   }
 
   const isParent = account.role === 'parent';
 
   return (
-    <div className="min-h-[calc(100vh-5rem)] bg-gradient-to-br from-sky-50 via-white to-indigo-50 p-4 sm:p-6">
-      <div className="mx-auto flex max-w-6xl overflow-hidden rounded-2xl bg-white shadow-sm">
-        <aside className="hidden w-64 shrink-0 border-r border-slate-100 p-6 md:block">
-          <h2 className="mb-8 text-lg font-semibold text-slate-900">
-            User Center
-          </h2>
-          <div className="mb-2 flex flex-col items-center">
-            <div className="mb-3 flex h-16 w-16 items-center justify-center rounded-full bg-slate-100 text-lg font-bold text-slate-500">
-              {account.identifier.slice(0, 2).toUpperCase()}
-            </div>
-            <div className="flex max-w-full items-center gap-1.5">
-              <span className="truncate text-[15px] font-semibold text-slate-900">
-                Hi, {account.identifier}
-              </span>
-              <span>🏅</span>
-            </div>
-          </div>
-          <nav className="mt-8 space-y-1">
-            <a
-              href="#dashboard"
-              className="flex items-center gap-2.5 rounded-lg bg-indigo-50 px-3 py-2.5 text-[14px] font-semibold text-indigo-700"
-            >
-              <ShieldCheck className="h-4 w-4" /> Dashboard
-            </a>
-            <button
-              type="button"
-              onClick={() => setProductsOpen((value) => !value)}
-              className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-[14px] font-semibold text-slate-700 hover:bg-slate-50"
-            >
-              <Grid2x2 className="h-4 w-4" /> Manage Product(s)
-              <ChevronDown
-                className={`ml-auto h-3.5 w-3.5 text-slate-400 transition-transform ${productsOpen ? 'rotate-180' : ''}`}
-              />
-            </button>
-            {productsOpen && (
-              <div className="ml-7 space-y-1 border-l border-slate-100 pl-4">
-                <a
-                  href="#premium"
-                  className="block rounded-lg py-2 text-[13.5px] text-slate-500 hover:text-slate-900"
-                >
-                  Seftly Parental Control
-                </a>
-                <a
-                  href="/dashboard/billing-history"
-                  className="block rounded-lg py-2 text-[13.5px] text-slate-500 hover:text-slate-900"
-                >
-                  Payment history
-                </a>
-              </div>
-            )}
-            <a
-              href="/checkout"
-              className="flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-[14px] font-semibold text-slate-700 hover:bg-slate-50"
-            >
-              <Ticket className="h-4 w-4" /> Redeem Activation Code
-            </a>
-            <a
-              href="/dashboard/billing-history"
-              className="flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-[14px] font-semibold text-slate-700 hover:bg-slate-50"
-            >
-              <Receipt className="h-4 w-4" /> Billing History
-            </a>
-          </nav>
-        </aside>
-        <main id="dashboard" className="min-w-0 flex-1 p-5 sm:p-8">
-          <header className="mb-8 flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <div className="mb-2 flex items-center gap-2 text-sm font-semibold text-orange-600">
-                <ShieldCheck className="h-5 w-5" /> Seftly dashboard
-              </div>
-              <h1 className="text-xl font-semibold text-slate-900">
-                Account Settings
-              </h1>
-            </div>
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                className="flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 text-slate-400 hover:bg-slate-50"
-              >
-                <MoreHorizontal className="h-4 w-4" />
-              </button>
-              <Button
-                variant="outline"
-                onClick={signOut}
-                className="gap-2 bg-white"
-              >
-                <LogOut className="h-4 w-4" /> Sign out
-              </Button>
-            </div>
-          </header>
-
-          <AccountDetails account={account} />
+    <div id="dashboard" className="mx-auto max-w-6xl space-y-6">
+      <AccountDetails account={account} />
 
           {isParent ? (
             <>
@@ -282,7 +194,13 @@ export default function DashboardPage() {
                 <SummaryCard
                   icon={<Wifi className="h-5 w-5" />}
                   label="Active now"
-                  value={String(data.role === 'parent' ? data.activeCount : 0)}
+                  value={String(
+                    data.role === 'parent'
+                      ? childSlots.length > 0
+                        ? childSlots.filter((s) => s.device?.isOnline).length
+                        : data.activeCount
+                      : 0
+                  )}
                   tone="green"
                 />
                 <SummaryCard
@@ -295,14 +213,37 @@ export default function DashboardPage() {
                 />
               </div>
               <Card className="border-slate-200/80 shadow-sm">
-                <CardHeader>
-                  <CardTitle className="text-xl">Children</CardTitle>
+                <CardHeader className="flex flex-row items-center justify-between border-b border-slate-100 pb-4">
+                  <CardTitle className="text-lg">Children</CardTitle>
+                  <Link
+                    href="/dashboard/device-health"
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#f16521] hover:underline"
+                  >
+                    <Smartphone className="h-3.5 w-3.5" />
+                    View device health
+                  </Link>
                 </CardHeader>
-                <CardContent className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                <CardContent className="grid gap-4 pt-5 sm:grid-cols-2 lg:grid-cols-3">
                   {data.role === 'parent' &&
-                    data.children.map((child) => (
-                      <ChildCard key={child.id} child={child} />
-                    ))}
+                    data.children.map((child) => {
+                      const slot = childSlots.find(
+                        (s) =>
+                          s.child.id === child.id ||
+                          s.child.username === child.name,
+                      );
+                      return (
+                        <ChildCard
+                          key={child.id}
+                          child={child}
+                          slot={slot}
+                          onSelect={() => {
+                            if (slot?.child.id ?? child.id) {
+                              setSelectedChildId(slot?.child.id ?? child.id);
+                            }
+                          }}
+                        />
+                      );
+                    })}
                 </CardContent>
               </Card>
             </>
@@ -378,8 +319,6 @@ export default function DashboardPage() {
               </CardContent>
             </Card>
           )}
-        </main>
-      </div>
     </div>
   );
 }
@@ -730,37 +669,114 @@ function SummaryCard({
   );
 }
 
-function ChildCard({ child }: { child: Child }) {
+function ChildCard({
+  child,
+  slot,
+  onSelect,
+}: {
+  child: Child;
+  slot?: ChildWorkspaceSlot;
+  onSelect?: () => void;
+}) {
+  const targetId = slot?.child.id ?? child.id;
+  const isPaired = slot ? slot.device !== null : false;
+  const isOnline = slot?.device ? slot.device.isOnline : child.active;
+  const deviceLabel = slot?.device?.deviceName ?? (slot ? 'Not paired yet' : child.device);
+  const battery =
+    slot?.device?.telemetry?.batteryLevel ?? slot?.device?.batteryLevel;
+  const childQuery = `?child=${encodeURIComponent(targetId)}`;
+
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-5">
-      <div className="mb-5 flex items-start justify-between">
+    <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+      <div className="mb-4 flex items-start justify-between">
         <div className="flex items-center gap-3">
           <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-orange-100 text-orange-700">
             <Baby className="h-6 w-6" />
           </div>
           <div>
             <p className="font-semibold text-slate-900">{child.name}</p>
-            <p className="text-xs text-slate-500">{child.device}</p>
+            <p className="text-xs text-slate-500">
+              {deviceLabel}
+              {typeof battery === 'number' ? ` · ${battery}%` : ''}
+            </p>
           </div>
         </div>
-        {child.active ? (
+        {isOnline ? (
           <Wifi className="h-5 w-5 text-emerald-600" />
         ) : (
           <WifiOff className="h-5 w-5 text-slate-400" />
         )}
       </div>
       <div
-        className={`flex items-center gap-2 text-sm font-medium ${child.active ? 'text-emerald-700' : 'text-slate-500'}`}
+        className={`flex items-center gap-2 text-sm font-medium ${
+          isOnline
+            ? 'text-emerald-700'
+            : isPaired
+              ? 'text-slate-500'
+              : 'text-amber-700'
+        }`}
       >
         <span
-          className={`h-2 w-2 rounded-full ${child.active ? 'bg-emerald-500' : 'bg-slate-300'}`}
+          className={`h-2 w-2 rounded-full ${
+            isOnline
+              ? 'bg-emerald-500'
+              : isPaired
+                ? 'bg-slate-300'
+                : 'bg-amber-400'
+          }`}
         />
-        {child.active ? 'Active now' : 'Offline'}
+        {isOnline ? 'Online' : isPaired ? 'Offline' : 'Not paired'}
       </div>
-      <p className="mt-2 text-xs text-slate-500">{child.lastSeen}</p>
-      <div className={`mt-3 rounded-lg px-3 py-2 text-xs font-medium ${child.isPremium ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-50 text-slate-500'}`}>
-        {child.isPremium ? `Premium active · ${child.daysRemaining} day${child.daysRemaining === 1 ? '' : 's'} left` : 'Premium inactive'}
-        {child.expireDate ? <span className="block mt-1 font-normal">Expires {new Date(child.expireDate).toLocaleDateString()}</span> : null}
+      <p className="mt-1.5 text-xs text-slate-500">
+        {slot?.device?.lastSeen
+          ? `Last seen ${new Date(slot.device.lastSeen).toLocaleString()}`
+          : child.lastSeen}
+      </p>
+      <div
+        className={`mt-3 rounded-lg px-3 py-2 text-xs font-medium ${child.isPremium ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-50 text-slate-500'}`}
+      >
+        {child.isPremium
+          ? `Premium active · ${child.daysRemaining} day${child.daysRemaining === 1 ? '' : 's'} left`
+          : 'Premium inactive'}
+        {child.expireDate ? (
+          <span className="mt-1 block font-normal">
+            Expires {new Date(child.expireDate).toLocaleDateString()}
+          </span>
+        ) : null}
+      </div>
+      <div className="mt-3 grid grid-cols-2 gap-2">
+        <Link
+          href={`/dashboard/device-health${childQuery}`}
+          onClick={onSelect}
+          className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs font-semibold text-slate-700 transition hover:border-orange-200 hover:bg-orange-50 hover:text-[#f16521]"
+        >
+          <Smartphone className="h-3.5 w-3.5" />
+          Health
+        </Link>
+        <Link
+          href={`/dashboard/location${childQuery}`}
+          onClick={onSelect}
+          className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs font-semibold text-slate-700 transition hover:border-orange-200 hover:bg-orange-50 hover:text-[#f16521]"
+        >
+          <MapPin className="h-3.5 w-3.5" />
+          Location
+        </Link>
+        <Link
+          href={`/dashboard/protection-rules${childQuery}`}
+          onClick={onSelect}
+          className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs font-semibold text-slate-700 transition hover:border-orange-200 hover:bg-orange-50 hover:text-[#f16521]"
+        >
+          <Shield className="h-3.5 w-3.5" />
+          Rules
+        </Link>
+        <Link
+          href={`/dashboard/live-camera${childQuery}`}
+          onClick={onSelect}
+          className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs font-semibold text-slate-700 transition hover:border-orange-200 hover:bg-orange-50 hover:text-[#f16521]"
+        >
+          <Video className="h-3.5 w-3.5" />
+          Camera
+        </Link>
       </div>
     </div>
   );

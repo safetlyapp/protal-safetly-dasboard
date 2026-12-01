@@ -8,11 +8,21 @@ export async function requestParentChildApi(
   path: string,
   request: ExternalRequest = {}
 ) {
-  const baseUrl = process.env.PARENT_CHILD_API_URL?.trim();
-  if (!baseUrl) return null;
+  const baseUrl = (
+    process.env.PARENT_CHILD_API_URL?.trim() ||
+    process.env.BACKEND_API_URL?.trim() ||
+    process.env.NEXT_PUBLIC_BACKEND_URL?.trim() ||
+    'http://localhost:4000'
+  ).replace(/\/$/, '');
+  const normalizedPath = path.startsWith('/') ? path : `/${path}`;
+  const target = baseUrl.endsWith('/v1/api')
+    ? `${baseUrl}${normalizedPath.replace(/^\/api/, '')}`
+    : baseUrl.endsWith('/v1')
+      ? `${baseUrl}${normalizedPath}`
+      : `${baseUrl}/v1${normalizedPath}`;
 
   try {
-    const response = await fetch(new URL(path, baseUrl), {
+    const response = await fetch(target, {
       method: request.method ?? 'GET',
       headers: {
         Accept: 'application/json',

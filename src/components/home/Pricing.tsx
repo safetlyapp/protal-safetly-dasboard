@@ -38,7 +38,7 @@ type PricingProps = {
   plans: PricingPlan[];
 };
 
-export default function Pricing({ plans }: PricingProps) {
+export default function Pricing({ plans = [] }: PricingProps) {
   const router = useRouter();
 
   const [selectedId, setSelectedId] = useState(

@@ -30,7 +30,8 @@ type ReviewItem = {
 };
 
 type PricingResponse = {
-  plans: PricingPlan[];
+  plans?: PricingPlan[];
+  pricing?: PricingPlan[];
 };
 
 type ReviewsResponse = {
@@ -71,6 +72,9 @@ type SeoResponse = {
   settings?: {
     tutorialVideoUrl?: string | null;
   };
+  seo?: Array<{
+    tutorialVideoUrl?: string | null;
+  }>;
 };
 
 export default async function HomePage() {
@@ -102,14 +106,16 @@ export default async function HomePage() {
   const faqItems = categoriesResponse.categories
     .flatMap((category) => categoriesById.get(category.id)?.items ?? [])
     .slice(0, 6);
+  const plans = pricingResponse.plans ?? pricingResponse.pricing ?? [];
+  const tutorialVideoUrl = seoResponse.settings?.tutorialVideoUrl ?? seoResponse.seo?.[0]?.tutorialVideoUrl;
 
   return (
     <>
       <Hero />
       <Features />
-      <HowToInstall tutorialVideoUrl={seoResponse.settings?.tutorialVideoUrl} />
+      <HowToInstall tutorialVideoUrl={tutorialVideoUrl} />
 
-      <Pricing plans={pricingResponse.plans} />
+      <Pricing plans={plans} />
       {reviewsResponse.reviews.length > 0 ? (
         <Reviews reviews={reviewsResponse.reviews} />
       ) : null}

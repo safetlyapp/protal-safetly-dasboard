@@ -20,6 +20,7 @@ import {
 import { cn } from '@/lib/utils';
 import { useRouter } from 'next/navigation';
 import { AUTH_STATE_CHANGED_EVENT } from '@/components/header';
+import { clientLogger } from '@/lib/client-logger';
 
 export default function LoginPage() {
   // "signin" | "signup" controls which card is shown
@@ -211,6 +212,7 @@ function SignInFields({
     }
     setPending(true);
     setError(null);
+    clientLogger.info('login_started', { audience });
     try {
       const response = await fetch(
         audience === 'parent' ? '/api/parent/login' : '/api/child/login',
@@ -256,8 +258,10 @@ function SignInFields({
         })
       );
       window.dispatchEvent(new Event(AUTH_STATE_CHANGED_EVENT));
+      clientLogger.info('login_succeeded', { audience });
       router.replace('/dashboard');
-    } catch {
+    } catch (error) {
+      clientLogger.error('login_failed', { audience, error: error instanceof Error ? error.name : 'unknown' });
       setError('Unable to reach the login service. Please try again.');
     } finally {
       setPending(false);

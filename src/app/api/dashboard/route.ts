@@ -34,7 +34,7 @@ export async function GET(request: NextRequest) {
   }
 
   const external = await requestParentChildApi(
-    role === 'parent' ? '/api/parent/children' : '/api/child/dashboard',
+    role === 'parent' ? '/api/parent/childs' : '/api/child/dashboard',
     { headers: { Authorization: authorization } }
   );
   if (!external) {

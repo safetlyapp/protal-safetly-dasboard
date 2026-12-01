@@ -2,10 +2,7 @@ import type { Metadata } from 'next';
 import { Figtree } from 'next/font/google';
 import './globals.css';
 import { cn } from '@/lib/utils';
-import Footer from '@/components/footer';
-import Header from '@/components/header';
-import FacebookCustomerChat from '@/components/facebook-customer-chat';
-import ScrollToTop from '@/components/scroll-to-top';
+import AppChrome from '@/components/app-chrome';
 
 const figtree = Figtree({ subsets: ['latin'], variable: '--font-sans' });
 
@@ -119,11 +116,7 @@ export default function RootLayout({
       data-arp=""
     >
       <body className="min-h-full flex flex-col">
-        <Header />
-        <main className="flex-1">{children}</main>
-        <Footer />
-        <FacebookCustomerChat />
-        <ScrollToTop />
+        <AppChrome>{children}</AppChrome>
       </body>
     </html>
   );
